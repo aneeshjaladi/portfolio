@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aneesh — Portfolio</title>
+<meta name="description" content="Jaladi Saai Aneesh — CS student and backend engineer building payments and security systems.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loader"><span id="count">000</span><small>ANEESH — PORTFOLIO</small></div>
+<div class="progress" id="progress"></div>
+
+<canvas id="bg"></canvas>
+<div class="spot"></div>
+
+<header class="nav">
+  <a href="#projects">PROJECTS</a>
+  <a href="#about">ABOUT</a>
+  <a class="brand" href="#top" aria-label="Home">A</a>
+  <a href="#skills">SKILLS</a>
+  <a href="#contact">CONTACT</a>
+  <span class="clock" id="clock">--:-- IST</span>
+  <button id="menu" aria-label="Open menu" aria-expanded="false">MENU</button>
+</header>
+
+<nav id="mobile-menu" aria-label="Mobile menu">
+  <a href="#about">ABOUT</a>
+  <a href="#projects">PROJECTS</a>
+  <a href="#skills">SKILLS</a>
+  <a href="#contact">CONTACT</a>
+</nav>
+
+<section class="hero" id="top">
+  <div class="bg-name" aria-hidden="true">ANEESH</div>
+  <div id="cat" aria-label="3D cat that follows your cursor"></div>
+  <p class="role"><span class="prompt">&gt;</span> <span id="typed"></span><i class="caret"></i></p>
+  <p class="hint">Move your cursor · Scroll ↓</p>
+</section>
+
+<section id="about" class="reveal">
+  <h2>About</h2>
+  <p>Hi, I'm Aneesh. I'm a pre-final-year Computer Science student at PSG College of Technology with strong fundamentals in data structures, algorithms and object-oriented programming. I build payments and security systems in Python, and I'm interested in distributed systems, security and cloud, with a focus on code quality and testing.</p>
+  <p>I'm looking for a software engineering internship where I can design, build and ship production-level features with guidance from experienced mentors.</p>
+  <ul class="facts">
+    <li><span>Location</span> Coimbatore, Tamil Nadu</li>
+    <li><span>Education</span> B.E. Computer Science and Engineering, PSG College of Technology (2024 – Present, CGPA 7.73)</li>
+    <li><span>Before</span> Intermediate (Class XII), FIITJEE Junior College, Hyderabad (2022 – 2024)</li>
+    <li><span>Focus</span> Distributed systems · Security · Cloud</li>
+  </ul>
+</section>
+
+<section id="projects" class="reveal">
+  <h2>Projects</h2>
+  <ol class="projects">
+    <li>
+      <a href="https://github.com/aneeshjaladi/mintbridge_payments" target="_blank" rel="noopener">
+        <b>01</b><span class="t">Mintbridge</span>
+        <span class="d">Cross-border payments backend · Solo project</span>
+      </a>
+      <div class="more">
+        <p>Accepts a payment in one currency, locks a 15-minute FX quote, settles asynchronously through a mock bank, posts to a double-entry ledger and notifies clients with HMAC-signed webhooks.</p>
+        <ul>
+          <li>Exactly-once payment creation via an Idempotency-Key constraint: 100 concurrent duplicates create one payment.</li>
+          <li>At-least-once settlement on RabbitMQ with exponential backoff, jitter, a dead-letter queue and a transactional outbox.</li>
+          <li>Found and fixed a Postgres deadlock with load testing and <code>FOR NO KEY UPDATE</code>. About 233 req/s, p95 250 ms, 0 failures.</li>
+          <li>65 tests on real Postgres, Redis and RabbitMQ (Testcontainers), with CI (ruff, mypy, pytest) and a reconciliation job.</li>
+        </ul>
+        <p class="tags"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>Redis</span><span>RabbitMQ</span><span>Docker</span><span>Locust</span></p>
+        <div class="demo" id="demo-idem">
+          <h4>Try it: idempotency</h4>
+          <p class="demo-help">Every payment request carries an <code>Idempotency-Key</code>. Send duplicates and watch how many payments get created.</p>
+          <div class="demo-row">
+            <button data-act="dup">Send 5 duplicate requests</button>
+            <button data-act="uniq">Send 5 unique requests</button>
+            <button data-act="reset">Reset</button>
+            <span class="stat">Payments created: <b id="idem-count">0</b></span>
+          </div>
+          <div class="log" id="idem-log"></div>
+        </div>
+      </div>
+    </li>
+    <li>
+      <a href="https://github.com/aneeshjaladi/MiniSWG" target="_blank" rel="noopener">
+        <b>02</b><span class="t">MiniSWG</span>
+        <span class="d">Secure web gateway (forward proxy + policy engine) · Solo project</span>
+      </a>
+      <div class="more">
+        <p>An asynchronous forward proxy built from scratch, with no web frameworks, and an architecture inspired by Zscaler Internet Access.</p>
+        <ul>
+          <li>Custom HTTP/1.1 parser, HTTP forwarding and HTTPS via CONNECT tunneling, with policy checks before any tunnel opens.</li>
+          <li>Reverse-label domain trie for exact and wildcard matching with O(L) lookups, category blocking and allowlist overrides.</li>
+          <li>Token-bucket rate limiting, JSON-lines audit logs, zero-downtime policy hot-reload and a web admin console.</li>
+          <li>About 1,600–1,770 req/s with p95 under 100 ms at 200 concurrent connections. 44 pytest tests.</li>
+        </ul>
+        <p class="tags"><span>Python</span><span>asyncio</span><span>Sockets</span><span>JSON</span><span>JavaScript</span></p>
+        <div class="demo" id="demo-rl">
+          <h4>Try it: token-bucket rate limiter</h4>
+          <p class="demo-help">The bucket holds 5 tokens and refills 1 per second. Each request uses a token; with none left the proxy answers 429.</p>
+          <div class="bucket" id="rl-bucket"></div>
+          <div class="demo-row">
+            <button data-act="one">Send request</button>
+            <button data-act="burst">Send burst of 10</button>
+          </div>
+          <div class="log" id="rl-log"></div>
+        </div>
+        <div class="demo" id="demo-trie">
+          <h4>Try it: domain trie</h4>
+          <p class="demo-help">The blocklist is stored as a reverse-label trie (<code>com → example → ads</code>), so a lookup takes O(L) for a domain with L labels. Try <code>ads.example.com</code>, <code>x.tracker.net</code> or <code>example.com</code>.</p>
+          <form class="demo-row" id="trie-form">
+            <input id="trie-input" value="ads.example.com" spellcheck="false" autocomplete="off" aria-label="Domain to check">
+            <button type="submit">Check</button>
+          </form>
+          <div class="trie" id="trie-tree"></div>
+          <p class="result" id="trie-result"></p>
+        </div>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<section id="skills" class="reveal">
+  <h2>Skills</h2>
+  <h3>Languages</h3>
+  <p class="tags"><span>Python</span><span>C</span><span>SQL</span><span>JavaScript</span></p>
+  <h3>Backend &amp; distributed systems</h3>
+  <p class="tags"><span>FastAPI</span><span>asyncio</span><span>REST APIs</span><span>Idempotency</span><span>RabbitMQ</span><span>Dead-letter queues</span><span>Transactional outbox</span><span>PostgreSQL</span><span>SQLAlchemy</span><span>Alembic</span><span>Redis</span><span>Flask</span><span>MongoDB</span></p>
+  <h3>Security</h3>
+  <p class="tags"><span>HMAC-SHA256</span><span>JWT</span><span>bcrypt</span><span>API key hashing</span><span>Rate limiting</span><span>RBAC</span><span>Threat modeling</span><span>TCP/IP</span><span>HTTP/HTTPS</span></p>
+  <h3>Infrastructure &amp; quality</h3>
+  <p class="tags"><span>Docker</span><span>Docker Compose</span><span>GitHub Actions</span><span>Prometheus</span><span>Locust</span><span>pytest</span><span>Testcontainers</span><span>ruff</span><span>mypy</span><span>Git</span></p>
+  <h3>Core CS</h3>
+  <p class="tags"><span>Data Structures</span><span>Algorithms</span><span>OOP</span><span>DBMS</span><span>Computer Networks</span><span>Operating Systems</span></p>
+  <a class="btn" href="resume.pdf" download>Download Resume</a>
+</section>
+
+<section id="contact" class="reveal">
+  <h2>Contact</h2>
+  <p>Looking for an internship or want to work together? Get in touch.</p>
+  <p><a class="mail" href="mailto:aneeshjaladi06@gmail.com">aneeshjaladi06@gmail.com</a></p>
+  <p>College: <a class="mail alt" href="mailto:24z230@psgtech.ac.in">24z230@psgtech.ac.in</a></p>
+  <p class="social">
+    <a href="https://github.com/aneeshjaladi" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/aneesh-jaladi-b421b231b/" target="_blank" rel="noopener">LinkedIn</a>
+  </p>
+</section>
+
+<footer>© <span id="year"></span> Jaladi Saai Aneesh</footer>
+<button id="jump" aria-label="Jump to bottom">↓ BOTTOM</button>
+<div id="wipe"><span>ANEESH</span></div>
+<div class="cursor" id="cursor"></div><div class="cursor-ring" id="ring"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.9/dist/lenis.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
